@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SELECT — 選物店</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+TC:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #F5F0E8;
+      --warm-white: #FDFAF5;
+      --charcoal: #1C1A17;
+      --stone: #7A7369;
+      --sand: #C4B8A4;
+      --accent: #8B6F47;
+      --accent-light: #C49A6C;
+      --soft-border: #E2D9CC;
+      --nav-h: 70px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Serif TC', serif;
+      background: var(--warm-white);
+      color: var(--charcoal);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── NAVBAR ─── */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(253, 250, 245, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--soft-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5vw;
+      z-index: 1000;
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      color: var(--charcoal);
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links li button {
+      background: none;
+      border: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      color: var(--stone);
+      cursor: pointer;
+      text-transform: uppercase;
+      padding: 4px 0;
+      position: relative;
+      transition: color 0.3s;
+    }
+    .nav-links li button::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    .nav-links li button:hover,
+    .nav-links li button.active { color: var(--charcoal); }
+    .nav-links li button:hover::after,
+    .nav-links li button.active::after { width: 100%; }
+
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 24px; height: 1.5px;
+      background: var(--charcoal);
+    }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--nav-h);
+      left: 0; right: 0;
+      background: var(--warm-white);
+      border-bottom: 1px solid var(--soft-border);
+      padding: 1.5rem 5vw;
+      z-index: 999;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu button {
+      background: none; border: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      color: var(--stone);
+      text-align: left;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .mobile-menu button.active { color: var(--accent); }
+
+    #app { padding-top: var(--nav-h); min-height: 100vh; }
+
+    /* ─── TRANSITIONS ─── */
+    .fade-enter-active, .fade-leave-active {
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .fade-enter-from { opacity: 0; transform: translateY(16px); }
+    .fade-leave-to   { opacity: 0; transform: translateY(-8px); }
+
+    /* ─── HOME ─── */
+    .home-hero {
+      position: relative;
+      height: calc(100vh - var(--nav-h));
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: brightness(0.76) saturate(0.85);
+    }
+
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(28,26,23,0.75) 0%, rgba(28,26,23,0.1) 55%, transparent 100%);
+    }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 0 8vw 7vh;
+      max-width: 700px;
+    }
+
+    .hero-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.25em;
+      color: var(--sand);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 300;
+      color: #fff;
+      line-height: 1.12;
+      margin-bottom: 1.4rem;
+    }
+    .hero-title em { font-style: italic; color: var(--accent-light); }
+
+    .hero-desc {
+      color: rgba(255,255,255,0.78);
+      font-size: clamp(0.9rem, 1.5vw, 1.05rem);
+      font-weight: 300;
+      line-height: 1.75;
+      margin-bottom: 2.5rem;
+      max-width: 420px;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 1rem 2.2rem;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .btn-primary:hover { background: var(--accent-light); transform: translateY(-2px); }
+
+    .btn-outline {
+      display: inline-block;
+      background: transparent;
+      color: var(--accent);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.85rem 2rem;
+      border: 1px solid var(--accent);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.3em;
+      color: var(--stone);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-body {
+      color: var(--stone);
+      font-size: 0.95rem;
+      line-height: 1.9;
+      max-width: 520px;
+    }
+
+    .home-about {
+      padding: 6rem 8vw;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      border-top: 1px solid var(--soft-border);
+    }
+
+    .about-img {
+      width: 100%;
+      aspect-ratio: 4/5;
+      object-fit: cover;
+      filter: saturate(0.85);
+    }
+
+    .home-features {
+      background: var(--cream);
+      padding: 5rem 8vw;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .feature-card {
+      padding: 2rem;
+      border: 1px solid var(--soft-border);
+      background: var(--warm-white);
+      transition: box-shadow 0.3s;
+    }
+    .feature-card:hover { box-shadow: 0 8px 30px rgba(139,111,71,0.1); }
+
+    .feature-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 300;
+      color: var(--sand);
+      margin-bottom: 0.8rem;
+    }
+
+    .feature-title { font-size: 1rem; font-weight: 500; margin-bottom: 0.5rem; }
+
+    .feature-desc { font-size: 0.85rem; color: var(--stone); line-height: 1.8; }
+
+    /* ─── PRODUCTS ─── */
+    .page-header {
+      padding: 5rem 8vw 3rem;
+      border-bottom: 1px solid var(--soft-border);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .product-card {
+      border-right: 1px solid var(--soft-border);
+      border-bottom: 1px solid var(--soft-border);
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+    .product-card:nth-child(3n) { border-right: none; }
+
+    .product-img-wrap { overflow: hidden; aspect-ratio: 3/4; }
+
+    .product-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: saturate(0.8);
+      transition: transform 0.6s ease, filter 0.6s;
+    }
+    .product-card:hover .product-img { transform: scale(1.04); filter: saturate(1); }
+
+    .product-info { padding: 1.5rem; }
+
+    .product-cat {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .product-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 400;
+      margin-bottom: 0.4rem;
+    }
+
+    .product-desc { font-size: 0.83rem; color: var(--stone); line-height: 1.75; margin-bottom: 1.2rem; }
+
+    .product-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .product-badge {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      background: var(--charcoal);
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      padding: 0.3rem 0.7rem;
+      text-transform: uppercase;
+    }
+
+    /* ─── FACILITIES ─── */
+    .facilities-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .facility-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--soft-border);
+      overflow: hidden;
+    }
+
+    .facility-img { width: 100%; height: 320px; object-fit: cover; filter: saturate(0.8); display: block; }
+
+    .facility-info {
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--cream);
+    }
+
+    .facility-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 300;
+      color: var(--sand);
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+
+    .facility-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .facility-desc { font-size: 0.87rem; color: var(--stone); line-height: 1.85; }
+
+    /* ─── CONTACT ─── */
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: calc(100vh - var(--nav-h));
+    }
+
+    .contact-left {
+      background: var(--charcoal);
+      padding: 6rem 5vw;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-left::before {
+      content: 'SELECT';
+      position: absolute;
+      bottom: -1rem; right: -1rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 10rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.03);
+      letter-spacing: 0.1em;
+      line-height: 1;
+    }
+
+    .contact-left .section-title { color: #fff; margin-bottom: 0.5rem; }
+    .contact-left .section-label { color: var(--sand); }
+
+    .contact-details { margin-top: 3rem; display: flex; flex-direction: column; gap: 2rem; }
+
+    .contact-item-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      color: var(--sand);
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    .contact-item-value { color: rgba(255,255,255,0.85); font-size: 0.95rem; line-height: 1.6; }
+
+    .contact-hours {
+      margin-top: 2.5rem;
+      padding: 1.5rem;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .hours-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      color: var(--sand);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.7);
+      padding: 0.4rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .contact-right { padding: 6rem 5vw; background: var(--warm-white); }
+
+    .form-group { margin-bottom: 1.8rem; }
+
+    .form-label {
+      display: block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      color: var(--stone);
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--soft-border);
+      padding: 0.7rem 0;
+      font-family: 'Noto Serif TC', serif;
+      font-size: 0.95rem;
+      color: var(--charcoal);
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .form-input:focus, .form-textarea:focus { border-bottom-color: var(--accent); }
+    .form-textarea { resize: none; height: 100px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+    .form-success {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 300px;
+      text-align: center;
+    }
+    .success-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .success-title { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .success-sub { font-size: 0.85rem; color: var(--stone); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--charcoal);
+      color: rgba(255,255,255,0.4);
+      text-align: center;
+      padding: 2.5rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+    }
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(28,26,23,0.7);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal {
+      background: var(--warm-white);
+      max-width: 480px;
+      width: 100%;
+      padding: 3rem;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.2rem; right: 1.5rem;
+      background: none; border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--stone);
+      line-height: 1;
+    }
+
+    .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; margin-bottom: 0.4rem; }
+    .modal-sub { font-size: 0.83rem; color: var(--stone); margin-bottom: 2rem; }
+
+    /* ─── RWD ─── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+
+      .home-about { grid-template-columns: 1fr; gap: 2rem; padding: 4rem 6vw; }
+      .features-grid { grid-template-columns: 1fr; }
+
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+      .product-card:nth-child(3n) { border-right: 1px solid var(--soft-border); }
+      .product-card:nth-child(2n) { border-right: none; }
+
+      .facilities-list { grid-template-columns: 1fr; }
+      .facility-item { grid-template-columns: 1fr; }
+      .facility-img { height: 220px; }
+
+      .contact-layout { grid-template-columns: 1fr; }
+      .contact-left { padding: 4rem 5vw; }
+      .contact-right { padding: 3rem 5vw; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .products-grid { grid-template-columns: 1fr; }
+      .product-card { border-right: none; }
+      .hero-content { padding: 0 6vw 6vh; }
+      .page-header { padding: 3rem 6vw 2rem; }
+      .modal { padding: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <div class="nav-logo" @click="goPage('home')">SE<span>●</span>LECT</div>
+    <ul class="nav-links">
+      <li v-for="item in navItems" :key="item.key">
+        <button :class="{ active: currentPage === item.key }" @click="goPage(item.key)">{{ item.label }}</button>
+      </li>
+    </ul>
+    <button class="nav-hamburger" @click="mobileOpen = !mobileOpen" aria-label="選單">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div :class="['mobile-menu', { open: mobileOpen }]">
+    <button v-for="item in navItems" :key="item.key"
+      :class="{ active: currentPage === item.key }"
+      @click="goPage(item.key)">{{ item.label }}</button>
+  </div>
+
+  <!-- PAGES -->
+  <transition name="fade" mode="out-in">
+
+    <!-- HOME -->
+    <div v-if="currentPage === 'home'" key="home">
+      <section class="home-hero">
+        <img class="hero-img" src="https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=1600&q=80" alt="選物店氛圍" />
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <p class="hero-tag">— Tainan Select Store · Est. 2024</p>
+          <h1 class="hero-title">每件物件<br/>都是一段<em>故事</em></h1>
+          <p class="hero-desc">精心挑選來自世界各地的質感單品，<br/>每一件都承載著獨特的工藝與溫度。</p>
+          <button class="btn-primary" @click="showModal = true">預約參觀</button>
+        </div>
+      </section>
+
+      <section class="home-about">
+        <img class="about-img" src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=800&q=75" alt="店內一隅" />
+        <div>
+          <p class="section-label">About Us</p>
+          <h2 class="section-title">用心選物，<br/>讓生活更美好</h2>
+          <p class="section-body">SELECT 選物店坐落於台南巷弄之間，是一間以「慢生活」為核心的選品空間。我們相信每一件物件都應該有其意義——無論是來自日本的手工陶器，還是歐洲小眾設計師的飾品，每一樣都經過嚴格篩選。</p>
+          <br/>
+          <button class="btn-outline" @click="goPage('products')">探索商品 →</button>
+        </div>
+      </section>
+
+      <section class="home-features">
+        <p class="section-label">Why SELECT</p>
+        <h2 class="section-title">我們的堅持</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-num">01</div>
+            <div class="feature-title">嚴選品質</div>
+            <p class="feature-desc">每件商品皆經過多輪品質把關，只呈現最值得的好物給您。</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-num">02</div>
+            <div class="feature-title">限量稀有</div>
+            <p class="feature-desc">與全球小眾品牌合作，帶來台灣市場難得一見的獨特選物。</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-num">03</div>
+            <div class="feature-title">質感空間</div>
+            <p class="feature-desc">店內環境精心佈置，讓每一次造訪都是一趟感官的美學旅程。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div v-else-if="currentPage === 'products'" key="products">
+      <div class="page-header">
+        <p class="section-label">Our Collection</p>
+        <h2 class="section-title">精選商品</h2>
+        <p class="section-body">每季重新策展，只選最值得珍藏的好物。</p>
+      </div>
+      <div class="products-grid">
+        <div class="product-card" v-for="p in products" :key="p.id">
+          <div class="product-img-wrap">
+            <img class="product-img" :src="p.img" :alt="p.name" />
+          </div>
+          <div v-if="p.badge" class="product-badge">{{ p.badge }}</div>
+          <div class="product-info">
+            <p class="product-cat">{{ p.category }}</p>
+            <h3 class="product-name">{{ p.name }}</h3>
+            <p class="product-desc">{{ p.desc }}</p>
+            <p class="product-price">NT$ {{ p.price.toLocaleString() }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FACILITIES -->
+    <div v-else-if="currentPage === 'facilities'" key="facilities">
+      <div class="page-header">
+        <p class="section-label">In-Store Experience</p>
+        <h2 class="section-title">店內設施</h2>
+        <p class="section-body">不只是購物，更是一場完整的感官體驗。</p>
+      </div>
+      <div class="facilities-list">
+        <div class="facility-item" v-for="f in facilities" :key="f.id">
+          <img class="facility-img" :src="f.img" :alt="f.title" />
+          <div class="facility-info">
+            <div class="facility-num">0{{ f.id }}</div>
+            <h3 class="facility-title">{{ f.title }}</h3>
+            <p class="facility-desc">{{ f.desc }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div v-else-if="currentPage === 'contact'" key="contact">
+      <div class="contact-layout">
+        <div class="contact-left">
+          <p class="section-label">Get In Touch</p>
+          <h2 class="section-title">聯絡我們</h2>
+          <div class="contact-details">
+            <div class="contact-item">
+              <div class="contact-item-label">地址</div>
+              <div class="contact-item-value">台南市中西區民生路二段 88 號</div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-item-label">電話</div>
+              <div class="contact-item-value">(06) 222-8899</div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-item-label">Email</div>
+              <div class="contact-item-value">hello@select-store.tw</div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-item-label">Instagram</div>
+              <div class="contact-item-value">@select.tainan</div>
+            </div>
+          </div>
+          <div class="contact-hours">
+            <div class="hours-title">營業時間</div>
+            <div class="hours-row"><span>週二 — 週五</span><span>13:00 — 20:00</span></div>
+            <div class="hours-row"><span>週六 — 週日</span><span>12:00 — 21:00</span></div>
+            <div class="hours-row"><span>週一</span><span>公休</span></div>
+          </div>
+        </div>
+        <div class="contact-right">
+          <p class="section-label" style="margin-bottom:1.5rem">Send a Message</p>
+          <div v-if="!formSent">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">姓名</label>
+                <input class="form-input" v-model="form.name" type="text" placeholder="您的名字" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">電話</label>
+                <input class="form-input" v-model="form.phone" type="tel" placeholder="09xx-xxx-xxx" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input class="form-input" v-model="form.email" type="email" placeholder="your@email.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">主旨</label>
+              <input class="form-input" v-model="form.subject" type="text" placeholder="關於..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">訊息</label>
+              <textarea class="form-textarea" v-model="form.message" placeholder="請留下您的問題或預約需求…"></textarea>
+            </div>
+            <button class="btn-primary" @click="submitForm">送出訊息</button>
+          </div>
+          <div v-else class="form-success">
+            <div class="success-icon">✦</div>
+            <h3 class="success-title">感謝您的來信！</h3>
+            <p class="success-sub">我們將於 1–2 個工作天內回覆您。</p>
+            <br/>
+            <button class="btn-outline" @click="formSent = false">再次傳送</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </transition>
+
+  <footer>© 2024 SELECT 選物店 · 台南 · All Rights Reserved</footer>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" v-if="showModal" @click.self="showModal = false">
+    <div class="modal">
+      <button class="modal-close" @click="showModal = false">×</button>
+      <h3 class="modal-title">預約參觀</h3>
+      <p class="modal-sub">填寫以下資訊，我們將盡快與您確認時間。</p>
+      <div v-if="!modalSent">
+        <div class="form-group">
+          <label class="form-label">姓名</label>
+          <input class="form-input" v-model="reservation.name" type="text" placeholder="您的名字" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">電話</label>
+          <input class="form-input" v-model="reservation.phone" type="tel" placeholder="09xx-xxx-xxx" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">希望日期</label>
+          <input class="form-input" v-model="reservation.date" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">人數</label>
+          <input class="form-input" v-model="reservation.guests" type="number" min="1" max="10" placeholder="1–10 位" />
+        </div>
+        <button class="btn-primary" style="width:100%" @click="submitReservation">確認預約</button>
+      </div>
+      <div v-else class="form-success">
+        <div class="success-icon">✦</div>
+        <h3 class="success-title">預約成功！</h3>
+        <p class="success-sub">我們將以電話確認您的到訪時間。</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script>
+const { createApp, ref, reactive } = Vue;
+
+createApp({
+  setup() {
+    const currentPage = ref('home');
+    const mobileOpen = ref(false);
+    const showModal = ref(false);
+    const formSent = ref(false);
+    const modalSent = ref(false);
+    const form = ref({ name:'', phone:'', email:'', subject:'', message:'' });
+    const reservation = reactive({ name:'', phone:'', date:'', guests:'' });
+
+    const navItems = [
+      { key: 'home',       label: '首頁' },
+      { key: 'products',   label: '商品介紹' },
+      { key: 'facilities', label: '店內設施' },
+      { key: 'contact',    label: '聯絡我們' },
+    ];
+
+    const products = [
+      { id:1, category:'飾品', name:'月牙耳環',
+        desc:'採用 925 純銀打造，搭配天然淡水珍珠，細膩刻線呈現月亮盈缺的意象。',
+        price:1680, badge:'New',
+        img:'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&q=75' },
+      { id:2, category:'玩偶 · 擺飾', name:'手工布偶 Koko',
+        desc:'日本職人純手工縫製，限定配色，每隻都是世界上獨一無二的存在。',
+        price:2400, badge:'限量',
+        img:'https://images.unsplash.com/photo-1559715541-5daf8a0296d0?w=600&q=75' },
+      { id:3, category:'服裝', name:'亞麻寬版上衣',
+        desc:'比利時有機亞麻製成，洗滌後更顯自然皺褶紋理，冬夏皆宜。',
+        price:3200, badge:null,
+        img:'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=600&q=75' },
+      { id:4, category:'生活器物', name:'手拉坏陶杯',
+        desc:'台灣陶藝師傅手工拉坏，每件皆有獨特釉色流向，是日常裡的一首詩。',
+        price:980, badge:null,
+        img:'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=600&q=75' },
+      { id:5, category:'香氛', name:'甘橙木質蠟燭',
+        desc:'大豆蠟基底，調和甜橙、雪松與廣藿香，點燃即刻進入放鬆時刻。',
+        price:760, badge:'Best',
+        img:'https://images.unsplash.com/photo-1603006905003-be475563bc59?w=600&q=75' },
+      { id:6, category:'包袋', name:'鉤針格紋手提包',
+        desc:'葡萄牙手工鉤針工藝，棉麻混紡，每個縫製需時約 12 小時的精工之作。',
+        price:4200, badge:'限量',
+        img:'https://images.unsplash.com/photo-1591561954555-607968c989ab?w=600&q=75' },
+    ];
+
+    const facilities = [
+      { id:1, title:'大頭貼拍貼機',
+        desc:'引進日本最新款拍貼機，提供 20 種以上精緻貼框，記錄每一個美好到訪時刻。不限次數，自由拍攝。',
+        img:'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&q=75' },
+      { id:2, title:'打卡佈景牆',
+        desc:'每季更換主題的藝術裝置背景牆，由台南在地藝術家設計，讓每一張照片都成為獨特創作。',
+        img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=75' },
+      { id:3, title:'閱讀角落',
+        desc:'精選國內外設計、生活美學、旅行類書籍，配備單人沙發與暖光閱讀燈，隨時駐足翻閱。',
+        img:'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=600&q=75' },
+      { id:4, title:'手沖咖啡吧',
+        desc:'與台南在地精品咖啡品牌合作，提供當季單品豆手沖服務，一杯好咖啡讓選物更從容。',
+        img:'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=75' },
+    ];
+
+    function goPage(key) {
+      currentPage.value = key;
+      mobileOpen.value = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function submitForm() {
+      if (!form.value.name || !form.value.email) return;
+      formSent.value = true;
+    }
+
+    function submitReservation() {
+      if (!reservation.name || !reservation.phone) return;
+      modalSent.value = true;
+      setTimeout(() => { showModal.value = false; modalSent.value = false; }, 2800);
+    }
+
+    return {
+      currentPage, mobileOpen, showModal,
+      formSent, modalSent, form, reservation,
+      navItems, products, facilities,
+      goPage, submitForm, submitReservation
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
